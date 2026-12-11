@@ -1,25 +1,33 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { startLogin } from "@/const";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { useEffect } from "react";
+import { useLocation } from "wouter";
+import { ArrowLeft, ArrowUpLeft, Check, ChevronDown, CircleHelp, FileCheck2, LockKeyhole, Menu, ShieldCheck, Workflow } from "lucide-react";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+const stages = ["أدخل استراتيجيتك", "حدّد قواعد التداول", "راجع المواصفات التقنية", "أرسلها للمراجعة والبرمجة اليدوية", "استلم الملفات وتقرير اختبار حقيقي عند توفره"];
+const faqs = [
+  ["هل تنفّذ المنصة صفقات؟", "لا. لا تتصل بحسابات MT5 ولا ترسل أوامر بيع أو شراء."],
+  ["هل تضمنون أن تكون الاستراتيجية مربحة؟", "لا. لا نقدم وعودًا بالربح أو توقعات للسوق. تحويل القواعد واختبارها لا يضمن نتائج مستقبلية."],
+  ["كيف يُكتب Expert Advisor؟", "يراجع المسؤول المواصفات ويكتب كود MQL5 يدويًا. لا يوجد توليد تلقائي للكود."],
+  ["من يملك الاستراتيجية والملفات؟", "تبقى الاستراتيجية والكود المسلّم ملكًا للمستخدم، ولا تُباع أو تُشارك دون موافقة صريحة."],
+];
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
-
-  return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
-    </div>
-  );
+  const { user } = useAuth();
+  const [, navigate] = useLocation();
+  const enter = () => { if (user) navigate("/strategy-studio"); else { try { sessionStorage.setItem("forexmax-after-login", "/strategy-studio"); } catch {} startLogin(); } };
+  useEffect(() => { if (!user || window.location.pathname !== "/") return; try { const next = sessionStorage.getItem("forexmax-after-login"); if (next?.startsWith("/") && next !== "/") { sessionStorage.removeItem("forexmax-after-login"); navigate(next); } } catch {} }, [user, navigate]);
+  return <div className="landing" dir="rtl">
+    <header className="topbar"><a className="brand" href="/"><span className="brand-symbol">F</span><span>Forex<span className="brand-blue">MAX</span><small>STRATEGY STUDIO</small></span></a><nav><a href="#how">كيف تعمل</a><a href="#principles">مبادئنا</a><a href="#faq">الأسئلة الشائعة</a></nav><button className="button button-outline login-nav" onClick={enter}>{user?"مساحة العمل":"تسجيل الدخول"} <ArrowLeft size={16}/></button><button className="mobile-menu" aria-label="القائمة"><Menu/></button></header>
+    <main>
+      <section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/> مساحة عمل خاصة بالاستراتيجيات</div><h1>حوّل فكرتك في التداول<br/><span>إلى بوت قابل للمراجعة.</span></h1><p className="hero-lead">وثّق قواعدك بوضوح، واطلب تحويلها يدويًا إلى Expert Advisor بلغة MQL5 — دون وعود بالربح أو تنفيذ صفقات.</p><div className="hero-actions"><button className="button button-primary" onClick={enter}>ابدأ بناء استراتيجيتك <ArrowUpLeft size={18}/></button><a className="text-link" href="#how">تعرّف على المراحل <ArrowLeft size={16}/></a></div><div className="trust-line"><ShieldCheck size={17}/> خصوصية الاستراتيجية أولًا <i/> <LockKeyhole size={16}/> لا تداول حقيقي</div></div>
+      <div className="hero-panel"><div className="panel-head"><div><span className="panel-kicker">مساحة الاستراتيجية</span><h3>من الفكرة إلى مواصفات واضحة</h3></div><span className="panel-icon"><Workflow size={20}/></span></div><div className="rule-preview"><div className="rule-title"><span className="tiny-label">قواعد الدخول</span><span className="status status-blue">مسودة</span></div><div className="rule-row"><span className="rule-bullet buy"/> <span>شروط الشراء</span><span className="rule-dash"/><b>يحددها المتداول</b></div><div className="rule-row"><span className="rule-bullet sell"/> <span>شروط البيع</span><span className="rule-dash"/><b>يحددها المتداول</b></div><div className="rule-row"><span className="rule-bullet risk"/> <span>إدارة المخاطر</span><span className="rule-dash"/><b>قواعد صريحة</b></div></div><div className="preview-foot"><span><FileCheck2 size={17}/> مواصفات منظمة للمراجعة</span><span className="preview-foot-tag">يدوي · قابل للتتبع</span></div><div className="side-note"><Check size={14}/> اكتمال الحقول لا يعني جودة أو ربحية</div></div>
+      <div className="hero-caption">منهجية واضحة. مراجعة بشرية. لا تنبؤات.</div></section>
+      <section className="assurance-strip"><div><span className="assurance-icon"><LockKeyhole size={19}/></span><span><b>ملكية فكرية محفوظة</b><small>استراتيجيتك وملفاتك لك</small></span></div><div><span className="assurance-icon"><FileCheck2 size={19}/></span><span><b>قواعد موثّقة</b><small>لا كود آلي ولا تخمين</small></span></div><div><span className="assurance-icon"><ShieldCheck size={19}/></span><span><b>شفافية في الاختبار</b><small>لا نتائج دون تقرير فعلي</small></span></div></section>
+      <section className="section how-section" id="how"><div className="section-intro"><span className="eyebrow">آلية العمل</span><h2>مسار مفهوم، من البداية للنهاية.</h2><p>تظل الاستراتيجية تحت سيطرتك. كل انتقال في سير العمل موثّق ويمكن متابعته.</p></div><div className="steps">{stages.map((s,i)=><div className="step" key={s}><span className="step-num">0{i+1}</span><div className="step-line"/><h3>{s}</h3><p>{["ابدأ بمعلومات السوق والرمز والإطار الزمني.","اكتب شروط الدخول والخروج والمخاطر كما تقصدها.","راجع ملخصًا منظمًا قبل الإرسال.","يراجع المسؤول المواصفات ويبرمجها يدويًا.","لا يظهر تقرير الاختبار إلا بعد رفع تقرير MT5 فعلي."][i]}</p></div>)}</div></section>
+      <section className="principles" id="principles"><div className="principle-copy"><span className="eyebrow">ما نؤمن به</span><h2>نحن نختبر القواعد،<br/><span>لا نتنبأ بالمستقبل.</span></h2><p>هذه مساحة لتحديد ما تريد من النظام أن يفعله — وليست خدمة توصيات أو إدارة أموال. الاختبار التاريخي أداة لفهم السلوك السابق، وليس ضمانًا لما سيحدث لاحقًا.</p><a href="#risk" className="text-link">اقرأ إفصاح المخاطر <ArrowLeft size={16}/></a></div><div className="principle-card"><div className="principle-mark">“</div><p>كل قرار تداول يجب أن يبدأ بقاعدة مفهومة، وحدّ للمخاطرة، ومراجعة واقعية.</p><div className="principle-rule"/><div className="principle-meta"><span>FOREXMAX STUDIO</span><span>01 / 03</span></div></div></section>
+      <section className="section faq-section" id="faq"><div className="section-intro"><span className="eyebrow">الأسئلة الشائعة</span><h2>قبل أن تبدأ.</h2></div><div className="faq-list">{faqs.map(([q,a])=><details key={q}><summary><span>{q}</span><ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></section>
+      <section className="risk-box" id="risk"><CircleHelp size={22}/><div><b>إفصاح المخاطر</b><p>تداول الأدوات المالية ينطوي على مخاطر وقد يؤدي إلى خسارة رأس المال. لا تمثل هذه المنصة نصيحة استثمارية ولا تضمن نتائج مستقبلية. لا يتم تنفيذ تداول حقيقي عبر المنصة.</p></div></section>
+      <section className="ownership"><LockKeyhole size={18}/><p>تبقى استراتيجيتك ملكًا لك. لا نعيد بيعها أو مشاركتها دون موافقتك، ولا نستخدمها لتدريب نماذج الذكاء الاصطناعي. السوق (Marketplace) غير متاح.</p></section>
+    </main><footer><a className="brand footer-brand" href="/"><span className="brand-symbol">F</span><span>Forex<span className="brand-blue">MAX</span><small>STRATEGY STUDIO</small></span></a><span>أداة لتوثيق الاستراتيجيات ومراجعتها — وليست خدمة تداول.</span><span>© ForexMAX Studio</span></footer>
+  </div>;
 }

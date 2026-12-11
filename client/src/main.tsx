@@ -18,6 +18,7 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
 
   if (!isUnauthorized) return;
 
+  try { sessionStorage.setItem("forexmax-after-login", window.location.pathname); } catch {}
   startLogin();
 };
 
